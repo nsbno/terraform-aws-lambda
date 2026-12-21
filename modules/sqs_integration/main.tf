@@ -1,5 +1,7 @@
 resource "aws_lambda_event_source_mapping" "receive_amount_of_developers" {
-  function_name           = var.lambda.function_name
+  # Use the alias ARN (not the unqualified name) so SQS invokes the published version behind the alias.
+  # Invoking $LATEST would bypass SnapStart and provisioned concurrency.
+  function_name           = var.lambda.lambda_arn
   event_source_arn        = var.queue_arn
   function_response_types = ["ReportBatchItemFailures"]
   batch_size              = var.batch_size
